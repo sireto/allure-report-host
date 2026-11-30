@@ -183,14 +183,20 @@
             flex-shrink: 0;
         }
 
-        /* Capped at ~5.5 rows (row ≈ 39px + 6px gap) so a busy project doesn't
-           stretch its grid row; the half-visible row hints that the list scrolls. */
+        /* Shows at most 4 branches, then scrolls, so a busy project doesn't
+           stretch its grid row. */
         .branches-list {
+            --branch-row-height: 40px;
+            --branch-gap: 6px;
+            --branch-visible-rows: 4;
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            max-height: 248px;
+            gap: var(--branch-gap);
+            max-height: calc(
+                var(--branch-visible-rows) * var(--branch-row-height) +
+                (var(--branch-visible-rows) - 1) * var(--branch-gap)
+            );
             overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: var(--border-hover) transparent;
@@ -213,6 +219,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            min-height: var(--branch-row-height);
             padding: 10px 12px;
             background: transparent;
             border: 1px solid transparent;
