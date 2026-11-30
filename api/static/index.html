@@ -183,15 +183,30 @@
             flex-shrink: 0;
         }
 
+        /* Capped at ~5.5 rows (row ≈ 39px + 6px gap) so a busy project doesn't
+           stretch its grid row; the half-visible row hints that the list scrolls. */
         .branches-list {
             list-style: none;
             display: flex;
             flex-direction: column;
             gap: 6px;
+            max-height: 248px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-hover) transparent;
+        }
+
+        .branches-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .branches-list::-webkit-scrollbar-thumb {
+            background: var(--border-hover);
+            border-radius: 3px;
         }
 
         .branch-item {
-            /* reset */
+            flex-shrink: 0;
         }
 
         .branch-link {
@@ -213,6 +228,12 @@
             background: var(--bg-subtle);
             border-color: var(--border-default);
             color: var(--text-primary);
+        }
+
+        /* Inset so the focus ring isn't clipped by the scrolling list. */
+        .branch-link:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
         }
 
         .branch-link:hover .branch-icon-svg {
@@ -780,6 +801,28 @@
             }
         }
 
+        // Newest run timestamp (unix seconds) across all of a branch's reports.
+        // Runs uploaded before metadata.json existed have no created_at and count as 0.
+        function branchLatestTimestamp(reports) {
+            let latest = 0;
+            for (const report of reports || []) {
+                for (const run of report.runs || []) {
+                    if (run.created_at > latest) {
+                        latest = run.created_at;
+                    }
+                }
+            }
+            return latest;
+        }
+
+        // Branch names ordered by most recently published report, ties broken by name.
+        function sortBranchesByLatest(branches) {
+            return Object.entries(branches)
+                .map(([name, reports]) => ({ name, latest: branchLatestTimestamp(reports) }))
+                .sort((a, b) => b.latest - a.latest || a.name.localeCompare(b.name))
+                .map(({ name }) => name);
+        }
+
         // Render projects
         function renderProjects() {
             const container = document.getElementById('projectsContainer');
@@ -802,7 +845,7 @@
                         ${projectName}
                     </div>
                     <ul class="branches-list">
-                        ${Object.keys(branches).map(branch => `
+                        ${sortBranchesByLatest(branches).map(branch => `
                             <li class="branch-item">
                                 <a href="#" class="branch-link" onclick="showReports('${projectName}', '${branch}'); return false;">
                                     ${icons.branch}
