@@ -15,5 +15,5 @@ utoipa-swagger-ui = { version = "8", features = ["axum"] }
 dotenvy = "0.15"
 uuid = { version = "1.20.0", features = ["v4"] }
 tower-http = { version = "0.6.8", features = ["cors", "fs"] }
-zip = "8.0.0"
+zip = "9.9.0"
 ipnet = "2.11.0"

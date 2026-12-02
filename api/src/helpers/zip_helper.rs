@@ -40,7 +40,7 @@ pub fn extract_zip(zip_bytes: Vec<u8>, target_dir: PathBuf) -> Result<usize, Str
 
         let outpath = target_dir.join(&stripped_path);
 
-        if file.name().ends_with('/') {
+        if file.is_dir() {
             std::fs::create_dir_all(&outpath).map_err(|e| e.to_string())?;
         } else {
             if let Some(p) = outpath.parent()
@@ -63,7 +63,11 @@ fn detect_common_prefix(
 
     for i in 0..archive.len() {
         let file = archive.by_index(i).map_err(|e| e.to_string())?;
-        let name = file.name().to_string();
+        // Undecodable names are skipped here, matching extract_zip, which skips
+        // entries without a valid enclosed_name().
+        let Ok(name) = file.name() else {
+            continue;
+        };
 
         // Get the first path component only
         let first_component = name.split('/').next().unwrap_or("").to_string();
