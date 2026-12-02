@@ -11,14 +11,15 @@ COPY api/static api/static
 RUN cd api && cargo build --release
 
 # Runtime Stage
-FROM debian:bookworm-slim
+# Allure 3.33+ requires Node >= 22.18; Debian bookworm's apt nodejs is Node 18,
+# on which the awesome plugin silently fails to write index.html.
+FROM node:22-bookworm-slim
 
+# Pin allure so image rebuilds can't silently pull an incompatible release.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
-    nodejs \
-    npm \
-    && npm install -g allure \
+    && npm install -g allure@3.33.0 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
