@@ -104,8 +104,9 @@ async fn main() {
     let swagger_routes =
         SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", ApiDoc::openapi());
 
+    // axum 0.8 no longer allows nesting at "/", so serve reports via fallback_service.
     let static_reports = Router::new()
-        .nest_service("/", ServeDir::new(&data_dir))
+        .fallback_service(ServeDir::new(&data_dir))
         .layer(middleware::from_fn_with_state(ac.clone(), access_control));
 
     let app = Router::new()
